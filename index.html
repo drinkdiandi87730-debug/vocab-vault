@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>個人英文單字庫 | Vocabulary Vault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Sans+TC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #FAF8F5;
+      --card-surface: #FFFFFF;
+      --ink-primary: #1F2421;
+      --ink-secondary: #5C635E;
+      --accent-amber: #C86D3B;
+      --accent-amber-soft: #FDF3EC;
+      --accent-sage: #3D6B58;
+      --accent-sage-soft: #EEF5F1;
+      --border-subtle: #E8E3DC;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-word {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    /* 3D Flashcard Flip Animation */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6CFC5;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8AFA3;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Header -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E8E3DC]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#C86D3B] text-white flex items-center justify-center shadow-sm font-serif-word text-2xl font-semibold">
+          V
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-[#1F2421] flex items-center gap-2">
+            個人英文單字庫
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#FDF3EC] text-[#C86D3B] border border-[#F3D7C4]">
+              Vocabulary Vault
+            </span>
+          </h1>
+          <p class="text-xs text-[#5C635E] mt-0.5">專屬閱讀生字筆記 · 支援 KK 音標、發音朗讀與翻卡測驗</p>
+        </div>
+      </div>
+
+      <!-- Mode Switch & Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl bg-[#EFECE6] p-1 border border-[#E4DFD7]">
+          <button id="btnModeList" onclick="switchMode('list')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-[#1F2421] shadow-sm">
+            列表總覽
+          </button>
+          <button id="btnModeFlashcard" onclick="switchMode('flashcard')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-[#5C635E] hover:text-[#1F2421]">
+            單字卡複習
+          </button>
+        </div>
+
+        <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1F2421] hover:bg-[#323A35] text-white text-xs font-semibold shadow-sm transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          新增單字
+        </button>
+
+        <button onclick="exportData()" title="匯出 JSON 備份" class="p-2 rounded-xl bg-white hover:bg-[#F3EFEA] text-[#5C635E] border border-[#E8E3DC] transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        </button>
+
+        <label title="匯入 JSON 備份" class="p-2 rounded-xl bg-white hover:bg-[#F3EFEA] text-[#5C635E] border border-[#E8E3DC] transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <input type="file" id="importInput" accept=".json" class="hidden" onchange="importData(event)" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Progress & Stats Bar -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-[#E8E3DC] shadow-[0_2px_10px_rgba(31,36,33,0.03)] mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-6">
+          <div>
+            <span class="text-xs text-[#5C635E] block">總收錄詞彙</span>
+            <span id="statTotal" class="text-2xl font-bold text-[#1F2421]">0</span>
+          </div>
+          <div class="h-8 w-px bg-[#E8E3DC]"></div>
+          <div>
+            <span class="text-xs text-[#5C635E] block">已熟記</span>
+            <span id="statMastered" class="text-2xl font-bold text-[#3D6B58]">0</span>
+          </div>
+          <div class="h-8 w-px bg-[#E8E3DC]"></div>
+          <div>
+            <span class="text-xs text-[#5C635E] block">待複習</span>
+            <span id="statReview" class="text-2xl font-bold text-[#C86D3B]">0</span>
+          </div>
+        </div>
+
+        <div class="flex-1 max-w-md">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-medium text-[#5C635E]">學習掌握度</span>
+            <span id="statPercent" class="font-bold text-[#3D6B58]">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#EFECE6] rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-[#3D6B58] rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <div id="storageNotice" class="hidden mt-3 pt-2.5 border-t border-[#F2EFE9] text-[11px] text-[#8C857B] flex items-center gap-1.5">
+        <span>ℹ️ 目前處於內嵌安全瀏覽模式，若重新整理頁面導致勾選重置，可使用右上角「匯出」功能保存進度。</span>
+      </div>
+    </section>
+
+    <!-- Search & Filter Controls -->
+    <section class="flex flex-col md:flex-row gap-3 mb-6">
+      <div class="relative flex-1">
+        <svg class="w-4 h-4 text-[#8C857B] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"/></svg>
+        <input
+          type="text"
+          id="searchInput"
+          oninput="render()"
+          placeholder="搜尋英文單字、中文翻譯或例句關鍵字..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#E8E3DC] text-sm focus:outline-none focus:border-[#C86D3B] transition-colors"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="categoryFilter" onchange="render()" class="px-3.5 py-2.5 rounded-xl bg-white border border-[#E8E3DC] text-xs font-medium text-[#1F2421] focus:outline-none focus:border-[#C86D3B]">
+          <option value="all">所有主題分類</option>
+        </select>
+
+        <select id="statusFilter" onchange="render()" class="px-3.5 py-2.5 rounded-xl bg-white border border-[#E8E3DC] text-xs font-medium text-[#1F2421] focus:outline-none focus:border-[#C86D3B]">
+          <option value="all">全部狀態</option>
+          <option value="unmastered">僅顯示待複習</option>
+          <option value="mastered">僅顯示已熟記</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- VIEW 1: LIST VIEW -->
+    <section id="listView" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Cards injected via JS -->
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-[#E8E3DC]">
+      <p class="text-base font-semibold text-[#1F2421]">找不到符合條件的單字</p>
+      <p class="text-xs text-[#5C635E] mt-1">試試看清除搜尋關鍵字或切換篩選條件</p>
+    </div>
+
+    <!-- VIEW 2: FLASHCARD VIEW -->
+    <section id="flashcardView" class="hidden max-w-xl mx-auto py-4">
+      <div class="flex items-center justify-between text-xs text-[#5C635E] mb-3 px-1">
+        <span id="fcCounter">第 1 / 1 張</span>
+        <span>點擊卡片翻面 · 空白鍵翻轉 · ← / → 切換</span>
+      </div>
+
+      <div class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer" onclick="flipCard()">
+        <div id="fcInner" class="relative w-full h-full transform-style-3d">
+          <!-- Front -->
+          <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-[#E8E3DC] shadow-sm p-8 flex flex-col items-center justify-center text-center">
+            <span id="fcCategoryFront" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FDF3EC] text-[#C86D3B] mb-4">分類</span>
+            <h2 id="fcWord" class="font-serif-word text-4xl sm:text-5xl font-semibold text-[#1F2421] tracking-tight break-words max-w-full">word</h2>
+            <div class="flex items-center gap-2 mt-3">
+              <span id="fcPhonetic" class="text-sm font-mono text-[#5C635E]">[wɝd]</span>
+              <button onclick="event.stopPropagation(); speakCurrentCard()" class="p-1.5 rounded-full bg-[#F5F2EC] hover:bg-[#E8E2D7] text-[#1F2421] transition-colors" title="朗讀發音">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              </button>
+            </div>
+            <p class="text-xs text-[#9C958B] mt-8">點擊卡片查看中文釋義與例句</p>
+          </div>
+
+          <!-- Back -->
+          <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white rounded-3xl border-2 border-[#C86D3B]/30 shadow-sm p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-[#F0ECE4] pb-3 mb-4">
+                <div>
+                  <span id="fcWordBack" class="font-serif-word text-2xl font-semibold text-[#1F2421]">word</span>
+                  <span id="fcPhoneticBack" class="text-xs font-mono text-[#5C635E] ml-2">[wɝd]</span>
+                </div>
+                <button onclick="event.stopPropagation(); speakCurrentCard()" class="p-1.5 rounded-full bg-[#FDF3EC] text-[#C86D3B]" title="朗讀單字">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                </button>
+              </div>
+              <p class="text-xs font-semibold text-[#8C857B] uppercase tracking-wider mb-1">中文翻譯</p>
+              <p id="fcMeaning" class="text-lg font-bold text-[#1F2421] mb-5">翻譯</p>
+
+              <p class="text-xs font-semibold text-[#8C857B] uppercase tracking-wider mb-1">實用例句</p>
+              <div class="bg-[#FAF8F5] rounded-xl p-3.5 border border-[#EDE8E0] flex items-start justify-between gap-2">
+                <p id="fcExample" class="text-sm text-[#2D332F] leading-relaxed">Example sentence.</p>
+                <button onclick="event.stopPropagation(); speakCurrentExample()" class="p-1.5 rounded-lg hover:bg-[#EAE4DA] text-[#5C635E] shrink-0" title="朗讀例句">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex justify-center pt-2">
+              <button id="fcMasterBtn" onclick="event.stopPropagation(); toggleCurrentCardMastered()" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all">
+                標記為已熟記
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard Controls -->
+      <div class="flex items-center justify-between gap-3 mt-5">
+        <button onclick="prevCard()" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-[#F3EFEA] border border-[#E8E3DC] text-xs font-semibold text-[#1F2421] transition-colors cursor-pointer">
+          ← 上一張
+        </button>
+        <button onclick="shuffleCards()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F3EFEA] border border-[#E8E3DC] text-xs font-semibold text-[#5C635E] transition-colors cursor-pointer">
+          隨機洗牌
+        </button>
+        <button onclick="nextCard()" class="flex-1 py-2.5 rounded-xl bg-[#1F2421] hover:bg-[#323A35] text-xs font-semibold text-white transition-colors cursor-pointer">
+          下一張 →
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div id="wordModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-[#E8E3DC] shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalTitle" class="text-base font-bold text-[#1F2421]">新增單字</h3>
+        <button onclick="closeModal()" class="text-[#8C857B] hover:text-[#1F2421]">✕</button>
+      </div>
+      <form id="wordForm" onsubmit="saveWord(event)" class="space-y-3.5">
+        <input type="hidden" id="editId" />
+        <div>
+          <label class="block text-xs font-semibold text-[#5C635E] mb-1">英文單字 / 片語 *</label>
+          <input type="text" id="inputWord" required placeholder="例如：aeration" class="w-full px-3.5 py-2 rounded-xl border border-[#E8E3DC] text-sm focus:outline-none focus:border-[#C86D3B]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#5C635E] mb-1">KK 音標</label>
+            <input type="text" id="inputPhonetic" placeholder="例如：[ˌɛrˈeʃən]" class="w-full px-3.5 py-2 rounded-xl border border-[#E8E3DC] text-sm font-mono focus:outline-none focus:border-[#C86D3B]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5C635E] mb-1">主題分類</label>
+            <input type="text" id="inputCategory" placeholder="例如：器具與工藝" class="w-full px-3.5 py-2 rounded-xl border border-[#E8E3DC] text-sm focus:outline-none focus:border-[#C86D3B]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#5C635E] mb-1">中文翻譯 *</label>
+          <input type="text" id="inputMeaning" required placeholder="例如：充氣；通風；（酒類）醒酒" class="w-full px-3.5 py-2 rounded-xl border border-[#E8E3DC] text-sm focus:outline-none focus:border-[#C86D3B]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#5C635E] mb-1">簡短例句</label>
+          <textarea id="inputExample" rows="2" placeholder="例如：Wine needs aeration to release its full flavor." class="w-full px-3.5 py-2 rounded-xl border border-[#E8E3DC] text-sm focus:outline-none focus:border-[#C86D3B]"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#E8E3DC] text-xs font-semibold text-[#5C635E] hover:bg-[#FAF8F5]">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#C86D3B] hover:bg-[#B25C2E] text-white text-xs font-semibold">儲存單字</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dora_vocabulary_vault_v1';
+
+    // 完整預載 59 筆詞彙資料庫
+    const DEFAULT_WORDS = [
+      { id: 'w1', word: 'flask', phonetic: '[flæsk]', meaning: '燒瓶；扁平隨身酒壺', example: 'He carried warm tea in a metal flask.', category: '器具與設計', mastered: false },
+      { id: 'w2', word: 'aeration', phonetic: '[ˌɛrˈeʃən]', meaning: '充氣；通風；（酒類）醒酒', example: 'Wine needs aeration to release its full flavor.', category: '飲食與品飲', mastered: false },
+      { id: 'w3', word: 'subjected', phonetic: '[səbˈdʒɛktɪd]', meaning: '使遭受；使經歷（subject 的過去式）', example: 'The glass was subjected to extreme heat.', category: '形容詞與動作', mastered: false },
+      { id: 'w4', word: 'awkwardly', phonetic: '[ˈɔkwɚdlɪ]', meaning: '笨拙地；尷尬地', example: 'She smiled awkwardly when she forgot his name.', category: '形容詞與動作', mastered: false },
+      { id: 'w5', word: 'tchotchke', phonetic: '[ˈtʃɑtʃkə]', meaning: '小擺設；廉價小飾品', example: 'Her desk is full of cute tchotchkes from her trips.', category: '生活與選物', mastered: false },
+      { id: 'w6', word: 'experts', phonetic: '[ˈɛkspɝts]', meaning: '專家（expert 的複數）', example: 'Coffee experts recommend grinding beans fresh.', category: '人物與社群', mastered: false },
+      { id: 'w7', word: 'splurge-worthy', phonetic: '[splɝdʒ ˈwɝðɪ]', meaning: '值得花大錢購買的', example: 'This high-end espresso machine is truly splurge-worthy.', category: '生活與選物', mastered: false },
+      { id: 'w8', word: 'cart', phonetic: '[kɑrt]', meaning: '購物車；手推車', example: 'I added the coffee mug to my online cart.', category: '生活與選物', mastered: false },
+      { id: 'w9', word: 'staples', phonetic: '[ˈstepḷz]', meaning: '必備品；主食（staple 的複數）', example: 'Rice and beans are kitchen staples.', category: '生活與選物', mastered: false },
+      { id: 'w10', word: 'recipient', phonetic: '[rɪˈsɪpɪənt]', meaning: '收件人；接受者', example: "Write the recipient's name clearly on the gift tag.", category: '生活與選物', mastered: false },
+      { id: 'w11', word: 'equipped', phonetic: '[ɪˈkwɪpt]', meaning: '配備有……的（equip 的過去分詞）', example: 'The kitchen is equipped with modern appliances.', category: '器具與設計', mastered: false },
+      { id: 'w12', word: 'heading', phonetic: '[ˈhɛdɪŋ]', meaning: '標題；前往（head 的現在分詞）', example: 'We are heading to the coffee shop now.', category: '形容詞與動作', mastered: false },
+      { id: 'w13', word: 'committing', phonetic: '[kəˈmɪtɪŋ]', meaning: '承諾；投入；決定購買（commit 的現在分詞）', example: 'Try a sample before committing to a full bottle.', category: '生活與選物', mastered: false },
+      { id: 'w14', word: 'hands-off', phonetic: '[ˈhændzˈɔf]', meaning: '不插手的；全自動無需動手的', example: 'This smart brewer offers a hands-off coffee experience.', category: '器具與設計', mastered: false },
+      { id: 'w15', word: 'sleek', phonetic: '[slik]', meaning: '時尚流線型的；光滑的', example: 'The new laptop has a very sleek design.', category: '器具與設計', mastered: false },
+      { id: 'w16', word: 'handheld', phonetic: '[ˈhændˌhɛld]', meaning: '手持式的', example: 'A handheld frother makes creamy milk in seconds.', category: '器具與設計', mastered: false },
+      { id: 'w17', word: 'chore', phonetic: '[tʃor]', meaning: '雜務；令人厭煩的日常工作', example: 'Cleaning the blender used to be a daily chore.', category: '生活與選物', mastered: false },
+      { id: 'w18', word: 'compatible', phonetic: '[kəmˈpætəbḷ]', meaning: '相容的；合得來的', example: 'Is this filter compatible with my coffee maker?', category: '器具與設計', mastered: false },
+      { id: 'w19', word: 'elevate', phonetic: '[ˈɛləˌvet]', meaning: '提升；提高（品質、層次）', example: 'Good glassware can elevate your dining experience.', category: '形容詞與動作', mastered: false },
+      { id: 'w20', word: 'ritual', phonetic: '[ˈrɪtʃʊəl]', meaning: '儀式；日常習慣', example: 'Making pour-over coffee is my morning ritual.', category: '生活與選物', mastered: false },
+      { id: 'w21', word: 'centrifuge', phonetic: '[ˈsɛntrəˌfjudʒ]', meaning: '離心機', example: 'The lab uses a centrifuge to separate liquids.', category: '器具與設計', mastered: false },
+      { id: 'w22', word: 'legions', phonetic: '[ˈlidʒənz]', meaning: '大批；眾多（legion 的複數）', example: 'The brand has legions of loyal fans.', category: '人物與社群', mastered: false },
+      { id: 'w23', word: 'desktop', phonetic: '[ˈdɛskˌtɑp]', meaning: '桌面的；桌上型電腦', example: 'Keep this small organizer on your desktop.', category: '器具與設計', mastered: false },
+      { id: 'w24', word: 'tattooed', phonetic: '[tæˈtud]', meaning: '刺青的；印有圖案的（tattoo 的過去分詞）', example: 'The bottle is tattooed with vintage floral patterns.', category: '器具與設計', mastered: false },
+      { id: 'w25', word: 'splurge', phonetic: '[splɝdʒ]', meaning: '揮霍；痛快地花一筆錢', example: 'I decided to splurge on a luxury candle.', category: '生活與選物', mastered: false },
+      { id: 'w26', word: 'scientifically', phonetic: '[ˌsaɪənˈtɪfɪkḷɪ]', meaning: '科學地；系統地', example: 'The product was scientifically tested for safety.', category: '形容詞與動作', mastered: false },
+      { id: 'w27', word: 'aspect', phonetic: '[ˈæspɛkt]', meaning: '方面；外觀', example: 'Design is an important aspect of this product.', category: '形容詞與動作', mastered: false },
+      { id: 'w28', word: 'strikes', phonetic: '[straɪks]', meaning: '給人……印象；打擊（strike 的第三人稱單數）', example: 'What strikes me most is its bright color.', category: '形容詞與動作', mastered: false },
+      { id: 'w29', word: 'practically', phonetic: '[ˈpræktɪkḷɪ]', meaning: '幾乎；實際上', example: 'The glass is practically unbreakable.', category: '形容詞與動作', mastered: false },
+      { id: 'w30', word: 'durable', phonetic: '[ˈdjʊrəbḷ]', meaning: '耐用的；持久的', example: 'Stainless steel is very durable for daily use.', category: '器具與設計', mastered: false },
+      { id: 'w31', word: 'scale', phonetic: '[skel]', meaning: '磅秤；規模', example: 'Use a kitchen scale to weigh the coffee beans.', category: '器具與設計', mastered: false },
+      { id: 'w32', word: 'dialed', phonetic: '[ˈdaɪəld]', meaning: '精準調整好的（dial 的過去分詞）', example: 'He got his espresso recipe completely dialed in.', category: '飲食與品飲', mastered: false },
+      { id: 'w33', word: 'digital scale', phonetic: '[ˈdɪdʒɪtḷ skel]', meaning: '電子秤', example: 'A digital scale gives you exact measurements.', category: '器具與設計', mastered: false },
+      { id: 'w34', word: 'standouts', phonetic: '[ˈstændˌaʊts]', meaning: '傑出的人或物；亮點（standout 的複數）', example: 'These two mugs are the standouts of the collection.', category: '生活與選物', mastered: false },
+      { id: 'w35', word: 'collaboration', phonetic: '[kəˌlæbəˈreʃən]', meaning: '合作；聯名', example: 'This cup is a collaboration between two artists.', category: '生活與選物', mastered: false },
+      { id: 'w36', word: 'freaky', phonetic: '[ˈfrikɪ]', meaning: '奇特的；嚇人的；狂熱的', example: 'That magic trick was a little freaky.', category: '形容詞與動作', mastered: false },
+      { id: 'w37', word: 'labeled', phonetic: '[ˈlebḷd]', meaning: '貼有標籤的（label 的過去分詞）', example: 'All the spice jars are neatly labeled.', category: '生活與選物', mastered: false },
+      { id: 'w38', word: 'route', phonetic: '[rut] / [raʊt]', meaning: '路線；途徑', example: 'Taking the scenic route takes ten minutes longer.', category: '生活與選物', mastered: false },
+      { id: 'w39', word: 'festive', phonetic: '[ˈfɛstɪv]', meaning: '節慶的；歡樂的', example: 'The red and gold cups look very festive.', category: '形容詞與動作', mastered: false },
+      { id: 'w40', word: 'selves', phonetic: '[sɛlvz]', meaning: '自己（self 的複數）', example: 'People often buy gifts for their future selves.', category: '人物與社群', mastered: false },
+      { id: 'w41', word: 'procuring', phonetic: '[prəˈkjʊrɪŋ]', meaning: '採購；取得（procure 的現在分詞）', example: 'They specialize in procuring rare tea leaves.', category: '生活與選物', mastered: false },
+      { id: 'w42', word: 'mesmerizing', phonetic: '[ˈmɛzməˌraɪzɪŋ]', meaning: '令人著迷的；催眠般的', example: 'Watching the swirling liquid is mesmerizing.', category: '形容詞與動作', mastered: false },
+      { id: 'w43', word: 'bubbliest', phonetic: '[ˈbʌblɪɪst]', meaning: '最多泡泡的；最活潑的（bubbly 的最高級）', example: 'This is the bubbliest sparkling water I have tried.', category: '飲食與品飲', mastered: false },
+      { id: 'w44', word: 'Bobo makes the statement glassware of the moment.', phonetic: '[Sentence]', meaning: 'Bobo 打造了時下最吸睛（最具代表性）的玻璃器皿。', example: 'statement 作形容詞指「展現個人風格、搶眼吸睛的」；of the moment 指「當下最紅的、時下最流行的」。', category: '整句解析', mastered: false },
+      { id: 'w45', word: 'slurped', phonetic: '[slɝpt]', meaning: '發出吸吮聲地喝（或吃）；大聲啜飲（原形：slurp）', example: 'He slurped his hot ramen noodles loudly.', category: '飲食與品飲', mastered: false },
+      { id: 'w46', word: 'launch', phonetic: '[lɔntʃ]', meaning: '推出；發表；發射', example: 'The bar will launch its new autumn cocktail menu next week.', category: '形容詞與動作', mastered: false },
+      { id: 'w47', word: 'scene', phonetic: '[sin]', meaning: '圈子；領域；場景；現場', example: 'She is well known in the local cocktail scene.', category: '人物與社群', mastered: false },
+      { id: 'w48', word: 'geeks', phonetic: '[giks]', meaning: '狂熱者；行家；極客（geek 的複數）', example: 'Coffee geeks love debating water temperature and grind size.', category: '人物與社群', mastered: false },
+      { id: 'w49', word: 'astonished', phonetic: '[əˈstɑnɪʃt]', meaning: '感到十分驚訝的（astonish 的過去分詞）', example: 'Guests were astonished by the crystal-clear milk punch.', category: '形容詞與動作', mastered: false },
+      { id: 'w50', word: 'reed', phonetic: '[rid]', meaning: '蘆葦；（早期）吸管；簧片', example: 'Early drinkers sipped beverages through a hollow reed.', category: '器具與設計', mastered: false },
+      { id: 'w51', word: 'ecstasy', phonetic: '[ˈɛkstəsɪ]', meaning: '狂喜；入迷；極度快樂', example: 'He closed his eyes in pure ecstasy after the first sip.', category: '形容詞與動作', mastered: false },
+      { id: 'w52', word: 'paused', phonetic: '[pɔzd]', meaning: '停頓；暫停（pause 的過去式）', example: 'She paused briefly before adding the final garnish.', category: '形容詞與動作', mastered: false },
+      { id: 'w53', word: 'goblet', phonetic: '[ˈgɑblɪt]', meaning: '高腳酒杯；大酒杯', example: 'The spiced wine was served in a heavy silver goblet.', category: '器具與設計', mastered: false },
+      { id: 'w54', word: 'drained', phonetic: '[drend]', meaning: '喝乾；排乾；精疲力竭的（drain 的過去式）', example: 'He drained his glass in one quick gulp.', category: '飲食與品飲', mastered: false },
+      { id: 'w55', word: 'invention', phonetic: '[ɪnˈvɛnʃən]', meaning: '發明；創意；虛構', example: 'The modern cocktail shaker was a game-changing invention.', category: '器具與設計', mastered: false },
+      { id: 'w56', word: 'originated', phonetic: '[əˈrɪdʒəˌnetɪd]', meaning: '起源於；首創（originate 的過去式）', example: 'This classic recipe originated in New Orleans in the 1800s.', category: '形容詞與動作', mastered: false },
+      { id: 'w57', word: 'renown', phonetic: '[rɪˈnaʊn]', meaning: '名望；聲譽', example: 'The bartender gained international renown for his classic twists.', category: '人物與社群', mastered: false },
+      { id: 'w58', word: 'courtesy', phonetic: '[ˈkɝtəsɪ]', meaning: '禮貌；好意；（by courtesy of）承蒙提供', example: 'The vintage recipe was shared courtesy of a local collector.', category: '人物與社群', mastered: false },
+      { id: 'w59', word: 'well-known', phonetic: '[ˈwɛlˈnon]', meaning: '著名的；眾所周知的；出名的', example: 'This cocktail bar is well-known for its creative use of local ingredients.', category: '形容詞與動作', mastered: false }
+    ];
+
+    let words = [];
+    let currentMode = 'list';
+    let filteredWords = [];
+    let currentCardIndex = 0;
+    let isFlipped = false;
+    let storageAvailable = true;
+
+    // Safe Storage Wrapper for Google Sites iframe sandbox
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        storageAvailable = false;
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {
+        storageAvailable = false;
+      }
+    }
+
+    function initData() {
+      const savedRaw = safeGetStorage(STORAGE_KEY);
+      if (!storageAvailable) {
+        document.getElementById('storageNotice').classList.remove('hidden');
+      }
+
+      if (savedRaw) {
+        try {
+          const parsed = JSON.parse(savedRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            // Non-destructive merge: keep user's existing progress & custom words, append any new DEFAULT_WORDS
+            const existingMap = new Map(parsed.map(item => [item.word.toLowerCase().trim(), item]));
+            DEFAULT_WORDS.forEach(defItem => {
+              const key = defItem.word.toLowerCase().trim();
+              if (!existingMap.has(key)) {
+                parsed.push({ ...defItem });
+              }
+            });
+            words = parsed;
+            saveToStorage();
+            return;
+          }
+        } catch (err) {
+          console.warn('Storage parse fallback:', err);
+        }
+      }
+      words = DEFAULT_WORDS.map(item => ({ ...item }));
+      saveToStorage();
+    }
+
+    function saveToStorage() {
+      safeSetStorage(STORAGE_KEY, JSON.stringify(words));
+    }
+
+    function updateCategoryDropdown() {
+      const select = document.getElementById('categoryFilter');
+      const currentVal = select.value;
+      const categories = [...new Set(words.map(w => w.category).filter(Boolean))];
+      select.innerHTML = '<option value="all">所有主題分類</option>';
+      categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        select.appendChild(opt);
+      });
+      if (categories.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function updateStats() {
+      const total = words.length;
+      const mastered = words.filter(w => w.mastered).length;
+      const review = total - mastered;
+      const percent = total === 0 ? 0 : Math.round((mastered / total) * 100);
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statMastered').textContent = mastered;
+      document.getElementById('statReview').textContent = review;
+      document.getElementById('statPercent').textContent = percent + '%';
+      document.getElementById('progressBar').style.width = percent + '%';
+    }
+
+    function getFilteredWords() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const cat = document.getElementById('categoryFilter').value;
+      const status = document.getElementById('statusFilter').value;
+
+      return words.filter(item => {
+        const matchQuery = !q ||
+          item.word.toLowerCase().includes(q) ||
+          item.meaning.toLowerCase().includes(q) ||
+          (item.example && item.example.toLowerCase().includes(q));
+        const matchCat = cat === 'all' || item.category === cat;
+        const matchStatus = status === 'all' ||
+          (status === 'mastered' && item.mastered) ||
+          (status === 'unmastered' && !item.mastered);
+        return matchQuery && matchCat && matchStatus;
+      });
+    }
+
+    function render() {
+      updateCategoryDropdown();
+      updateStats();
+      filteredWords = getFilteredWords();
+
+      const listView = document.getElementById('listView');
+      const flashcardView = document.getElementById('flashcardView');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filteredWords.length === 0) {
+        listView.classList.add('hidden');
+        flashcardView.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      if (currentMode === 'list') {
+        listView.classList.remove('hidden');
+        flashcardView.classList.add('hidden');
+        renderList(filteredWords);
+      } else {
+        listView.classList.add('hidden');
+        flashcardView.classList.remove('hidden');
+        if (currentCardIndex >= filteredWords.length) currentCardIndex = 0;
+        renderFlashcard();
+      }
+    }
+
+    function renderList(items) {
+      const container = document.getElementById('listView');
+      container.innerHTML = items.map(item => `
+        <article class="bg-white rounded-2xl p-5 border ${item.mastered ? 'border-[#3D6B58]/40 bg-[#FAFDFB]' : 'border-[#E8E3DC]'} shadow-[0_2px_8px_rgba(31,36,33,0.02)] hover:shadow-md transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#F5F2EC] text-[#5C635E]">
+                ${escapeHtml(item.category || '未分類')}
+              </span>
+              <div class="flex items-center gap-1">
+                <button onclick="speakText('${escapeJs(item.word)}')" title="朗讀發音" class="p-1.5 rounded-lg hover:bg-[#F5F2EC] text-[#5C635E] transition-colors cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                </button>
+                <button onclick="openEditModal('${item.id}')" title="編輯" class="p-1.5 rounded-lg hover:bg-[#F5F2EC] text-[#5C635E] transition-colors cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <button onclick="deleteWord('${item.id}')" title="刪除" class="p-1.5 rounded-lg hover:bg-red-50 text-[#8C857B] hover:text-red-600 transition-colors cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <h2 class="font-serif-word text-2xl font-semibold text-[#1F2421] leading-snug break-words">
+              ${escapeHtml(item.word)}
+            </h2>
+            ${item.phonetic ? `<p class="text-xs font-mono text-[#8C857B] mt-0.5">${escapeHtml(item.phonetic)}</p>` : ''}
+
+            <p class="text-sm font-bold text-[#2B302D] mt-3">
+              ${escapeHtml(item.meaning)}
+            </p>
+
+            ${item.example ? `
+              <div class="mt-3 pt-3 border-t border-[#F2EFE9] flex items-start justify-between gap-2">
+                <p class="text-xs text-[#5C635E] leading-relaxed italic">
+                  "${escapeHtml(item.example)}"
+                </p>
+                <button onclick="speakText('${escapeJs(item.example)}')" title="朗讀例句" class="p-1 rounded hover:bg-[#F2EFE9] text-[#8C857B] shrink-0 cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="mt-4 pt-2 flex justify-end">
+            <button onclick="toggleMastered('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              item.mastered
+                ? 'bg-[#EEF5F1] text-[#3D6B58] border border-[#CBE0D5]'
+                : 'bg-[#FAF8F5] hover:bg-[#FDF3EC] text-[#5C635E] hover:text-[#C86D3B] border border-[#E8E3DC]'
+            }">
+              <span>${item.mastered ? '✓ 已熟記' : '○ 標記熟記'}</span>
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderFlashcard() {
+      const item = filteredWords[currentCardIndex];
+      if (!item) return;
+
+      isFlipped = false;
+      document.getElementById('fcInner').classList.remove('rotate-y-180');
+      document.getElementById('fcCounter').textContent = `第 ${currentCardIndex + 1} / ${filteredWords.length} 張`;
+
+      document.getElementById('fcCategoryFront').textContent = item.category || '未分類';
+      document.getElementById('fcWord').textContent = item.word;
+      document.getElementById('fcPhonetic').textContent = item.phonetic || '';
+
+      document.getElementById('fcWordBack').textContent = item.word;
+      document.getElementById('fcPhoneticBack').textContent = item.phonetic || '';
+      document.getElementById('fcMeaning').textContent = item.meaning;
+      document.getElementById('fcExample').textContent = item.example || '（無例句）';
+
+      const btn = document.getElementById('fcMasterBtn');
+      if (item.mastered) {
+        btn.textContent = '✓ 已熟記（點擊取消）';
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-semibold bg-[#EEF5F1] text-[#3D6B58] border border-[#CBE0D5] cursor-pointer';
+      } else {
+        btn.textContent = '○ 標記為已熟記';
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-semibold bg-[#FDF3EC] text-[#C86D3B] border border-[#F3D7C4] cursor-pointer';
+      }
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      const btnList = document.getElementById('btnModeList');
+      const btnFc = document.getElementById('btnModeFlashcard');
+      if (mode === 'list') {
+        btnList.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-[#1F2421] shadow-sm';
+        btnFc.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-[#5C635E] hover:text-[#1F2421]';
+      } else {
+        btnFc.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-[#1F2421] shadow-sm';
+        btnList.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-[#5C635E] hover:text-[#1F2421]';
+      }
+      render();
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      const inner = document.getElementById('fcInner');
+      if (isFlipped) {
+        inner.classList.add('rotate-y-180');
+      } else {
+        inner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function nextCard() {
+      if (filteredWords.length === 0) return;
+      currentCardIndex = (currentCardIndex + 1) % filteredWords.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      if (filteredWords.length === 0) return;
+      currentCardIndex = (currentCardIndex - 1 + filteredWords.length) % filteredWords.length;
+      renderFlashcard();
+    }
+
+    function shuffleCards() {
+      for (let i = filteredWords.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredWords[i], filteredWords[j]] = [filteredWords[j], filteredWords[i]];
+      }
+      currentCardIndex = 0;
+      renderFlashcard();
+    }
+
+    function toggleMastered(id) {
+      const target = words.find(w => w.id === id);
+      if (target) {
+        target.mastered = !target.mastered;
+        saveToStorage();
+        render();
+      }
+    }
+
+    function toggleCurrentCardMastered() {
+      const item = filteredWords[currentCardIndex];
+      if (!item) return;
+      const target = words.find(w => w.id === item.id);
+      if (target) {
+        target.mastered = !target.mastered;
+        item.mastered = target.mastered;
+        saveToStorage();
+        updateStats();
+        renderFlashcard();
+      }
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakCurrentCard() {
+      const item = filteredWords[currentCardIndex];
+      if (item) speakText(item.word);
+    }
+
+    function speakCurrentExample() {
+      const item = filteredWords[currentCardIndex];
+      if (item && item.example) speakText(item.example);
+    }
+
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = '新增單字';
+      document.getElementById('editId').value = '';
+      document.getElementById('wordForm').reset();
+      document.getElementById('wordModal').classList.remove('hidden');
+    }
+
+    function openEditModal(id) {
+      const item = words.find(w => w.id === id);
+      if (!item) return;
+      document.getElementById('modalTitle').textContent = '編輯單字';
+      document.getElementById('editId').value = item.id;
+      document.getElementById('inputWord').value = item.word;
+      document.getElementById('inputPhonetic').value = item.phonetic || '';
+      document.getElementById('inputCategory').value = item.category || '';
+      document.getElementById('inputMeaning').value = item.meaning;
+      document.getElementById('inputExample').value = item.example || '';
+      document.getElementById('wordModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('wordModal').classList.add('hidden');
+    }
+
+    function saveWord(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const word = document.getElementById('inputWord').value.trim();
+      const phonetic = document.getElementById('inputPhonetic').value.trim();
+      const category = document.getElementById('inputCategory').value.trim() || '自訂生字';
+      const meaning = document.getElementById('inputMeaning').value.trim();
+      const example = document.getElementById('inputExample').value.trim();
+
+      if (!word || !meaning) return;
+
+      if (id) {
+        const idx = words.findIndex(w => w.id === id);
+        if (idx !== -1) {
+          words[idx] = { ...words[idx], word, phonetic, category, meaning, example };
+        }
+      } else {
+        words.unshift({
+          id: 'w_' + Date.now(),
+          word,
+          phonetic,
+          category,
+          meaning,
+          example,
+          mastered: false
+        });
+      }
+
+      saveToStorage();
+      closeModal();
+      render();
+    }
+
+    function deleteWord(id) {
+      if (!confirm('確定要刪除這個單字嗎？')) return;
+      words = words.filter(w => w.id !== id);
+      saveToStorage();
+      render();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(words, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vocabulary_vault_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const imported = JSON.parse(evt.target.result);
+          if (Array.isArray(imported)) {
+            words = imported;
+            saveToStorage();
+            render();
+            alert('單字庫匯入成功！');
+          }
+        } catch (err) {
+          alert('檔案格式不正確，請選擇有效的 JSON 備份檔。');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    // Keyboard navigation in flashcard mode
+    document.addEventListener('keydown', (e) => {
+      if (currentMode !== 'flashcard') return;
+      if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        flipCard();
+      } else if (e.code === 'ArrowRight') {
+        nextCard();
+      } else if (e.code === 'ArrowLeft') {
+        prevCard();
+      }
+    });
+
+    initData();
+    render();
+  </script>
+</body>
+</html>
