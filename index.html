@@ -264,7 +264,7 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-[#E8E3DC] shadow-xl">
       <div class="flex items-center justify-between mb-4">
         <h3 id="modalTitle" class="text-base font-bold text-[#1F2421]">新增單字</h3>
-        <button onclick="closeModal()" class="text-[#8C857B] hover:text-[#1F2421]">✕</button>
+        <button onclick="closeModal()" class="text-[#8C857B] hover:text-[#1F2421] cursor-pointer">✕</button>
       </div>
       <form id="wordForm" onsubmit="saveWord(event)" class="space-y-3.5">
         <input type="hidden" id="editId" />
@@ -279,8 +279,14 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-[#5C635E] mb-1">主題分類</label>
-            <input type="text" id="inputCategory" placeholder="例如：器具與工藝" class="w-full px-3.5 py-2 rounded-xl border border-[#E8E3DC] text-sm focus:outline-none focus:border-[#C86D3B]" />
+            <select id="inputCategorySelect" onchange="handleCategorySelectChange()" class="w-full px-3 py-2 rounded-xl border border-[#E8E3DC] bg-white text-sm text-[#1F2421] focus:outline-none focus:border-[#C86D3B]">
+              <!-- Options populated via JS -->
+            </select>
           </div>
+        </div>
+        <div id="customCategoryWrap" class="hidden">
+          <label class="block text-xs font-semibold text-[#C86D3B] mb-1">輸入新主題分類名稱 *</label>
+          <input type="text" id="inputCustomCategory" placeholder="例如：調酒工藝、商業職場..." class="w-full px-3.5 py-2 rounded-xl border border-[#C86D3B]/50 bg-[#FDF3EC]/40 text-sm focus:outline-none focus:border-[#C86D3B]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-[#5C635E] mb-1">中文翻譯 *</label>
@@ -291,8 +297,8 @@
           <textarea id="inputExample" rows="2" placeholder="例如：Wine needs aeration to release its full flavor." class="w-full px-3.5 py-2 rounded-xl border border-[#E8E3DC] text-sm focus:outline-none focus:border-[#C86D3B]"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#E8E3DC] text-xs font-semibold text-[#5C635E] hover:bg-[#FAF8F5]">取消</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#C86D3B] hover:bg-[#B25C2E] text-white text-xs font-semibold">儲存單字</button>
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-[#E8E3DC] text-xs font-semibold text-[#5C635E] hover:bg-[#FAF8F5] cursor-pointer">取消</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#C86D3B] hover:bg-[#B25C2E] text-white text-xs font-semibold cursor-pointer">儲存單字</button>
         </div>
       </form>
     </div>
@@ -301,28 +307,39 @@
   <script>
     const STORAGE_KEY = 'dora_vocabulary_vault_v1';
 
-    // 完整預載 59 筆詞彙資料庫
+    // 預設核心主題分類清單
+    const CORE_CATEGORIES = [
+      '器具與設計',
+      '飲食與品飲',
+      '生活與選物',
+      '形容詞與動作',
+      '人物與社群',
+      '整句解析',
+      '自訂生字'
+    ];
+
+    // 完整預載 79 筆詞彙（已合併 2026-12-23 備份熟記進度 + 本次 16 筆新增詞彙）
     const DEFAULT_WORDS = [
-      { id: 'w1', word: 'flask', phonetic: '[flæsk]', meaning: '燒瓶；扁平隨身酒壺', example: 'He carried warm tea in a metal flask.', category: '器具與設計', mastered: false },
-      { id: 'w2', word: 'aeration', phonetic: '[ˌɛrˈeʃən]', meaning: '充氣；通風；（酒類）醒酒', example: 'Wine needs aeration to release its full flavor.', category: '飲食與品飲', mastered: false },
+      { id: 'w1', word: 'flask', phonetic: '[flæsk]', meaning: '燒瓶；扁平隨身酒壺', example: 'He carried warm tea in a metal flask.', category: '器具與設計', mastered: true },
+      { id: 'w2', word: 'aeration', phonetic: '[ˌɛrˈeʃən]', meaning: '充氣；通風；（酒類）醒酒', example: 'Wine needs aeration to release its full flavor.', category: '飲食與品飲', mastered: true },
       { id: 'w3', word: 'subjected', phonetic: '[səbˈdʒɛktɪd]', meaning: '使遭受；使經歷（subject 的過去式）', example: 'The glass was subjected to extreme heat.', category: '形容詞與動作', mastered: false },
-      { id: 'w4', word: 'awkwardly', phonetic: '[ˈɔkwɚdlɪ]', meaning: '笨拙地；尷尬地', example: 'She smiled awkwardly when she forgot his name.', category: '形容詞與動作', mastered: false },
+      { id: 'w4', word: 'awkwardly', phonetic: '[ˈɔkwɚdlɪ]', meaning: '笨拙地；尷尬地', example: 'She smiled awkwardly when she forgot his name.', category: '形容詞與動作', mastered: true },
       { id: 'w5', word: 'tchotchke', phonetic: '[ˈtʃɑtʃkə]', meaning: '小擺設；廉價小飾品', example: 'Her desk is full of cute tchotchkes from her trips.', category: '生活與選物', mastered: false },
-      { id: 'w6', word: 'experts', phonetic: '[ˈɛkspɝts]', meaning: '專家（expert 的複數）', example: 'Coffee experts recommend grinding beans fresh.', category: '人物與社群', mastered: false },
-      { id: 'w7', word: 'splurge-worthy', phonetic: '[splɝdʒ ˈwɝðɪ]', meaning: '值得花大錢購買的', example: 'This high-end espresso machine is truly splurge-worthy.', category: '生活與選物', mastered: false },
-      { id: 'w8', word: 'cart', phonetic: '[kɑrt]', meaning: '購物車；手推車', example: 'I added the coffee mug to my online cart.', category: '生活與選物', mastered: false },
-      { id: 'w9', word: 'staples', phonetic: '[ˈstepḷz]', meaning: '必備品；主食（staple 的複數）', example: 'Rice and beans are kitchen staples.', category: '生活與選物', mastered: false },
-      { id: 'w10', word: 'recipient', phonetic: '[rɪˈsɪpɪənt]', meaning: '收件人；接受者', example: "Write the recipient's name clearly on the gift tag.", category: '生活與選物', mastered: false },
-      { id: 'w11', word: 'equipped', phonetic: '[ɪˈkwɪpt]', meaning: '配備有……的（equip 的過去分詞）', example: 'The kitchen is equipped with modern appliances.', category: '器具與設計', mastered: false },
-      { id: 'w12', word: 'heading', phonetic: '[ˈhɛdɪŋ]', meaning: '標題；前往（head 的現在分詞）', example: 'We are heading to the coffee shop now.', category: '形容詞與動作', mastered: false },
-      { id: 'w13', word: 'committing', phonetic: '[kəˈmɪtɪŋ]', meaning: '承諾；投入；決定購買（commit 的現在分詞）', example: 'Try a sample before committing to a full bottle.', category: '生活與選物', mastered: false },
-      { id: 'w14', word: 'hands-off', phonetic: '[ˈhændzˈɔf]', meaning: '不插手的；全自動無需動手的', example: 'This smart brewer offers a hands-off coffee experience.', category: '器具與設計', mastered: false },
+      { id: 'w6', word: 'experts', phonetic: '[ˈɛkspɝts]', meaning: '專家（expert 的複數）', example: 'Coffee experts recommend grinding beans fresh.', category: '人物與社群', mastered: true },
+      { id: 'w7', word: 'splurge-worthy', phonetic: '[splɝdʒ ˈwɝðɪ]', meaning: '值得花大錢購買的', example: 'This high-end espresso machine is truly splurge-worthy.', category: '生活與選物', mastered: true },
+      { id: 'w8', word: 'cart', phonetic: '[kɑrt]', meaning: '購物車；手推車', example: 'I added the coffee mug to my online cart.', category: '生活與選物', mastered: true },
+      { id: 'w9', word: 'staples', phonetic: '[ˈstepḷz]', meaning: '必備品；主食（staple 的複數）', example: 'Rice and beans are kitchen staples.', category: '生活與選物', mastered: true },
+      { id: 'w10', word: 'recipient', phonetic: '[rɪˈsɪpɪənt]', meaning: '收件人；接受者', example: "Write the recipient's name clearly on the gift tag.", category: '生活與選物', mastered: true },
+      { id: 'w11', word: 'equipped', phonetic: '[ɪˈkwɪpt]', meaning: '配備有……的（equip 的過去分詞）', example: 'The kitchen is equipped with modern appliances.', category: '器具與設計', mastered: true },
+      { id: 'w12', word: 'heading', phonetic: '[ˈhɛdɪŋ]', meaning: '標題；前往（head 的現在分詞）', example: 'We are heading to the coffee shop now.', category: '形容詞與動作', mastered: true },
+      { id: 'w13', word: 'committing', phonetic: '[kəˈmɪtɪŋ]', meaning: '承諾；投入；決定購買（commit 的現在分詞）', example: 'Try a sample before committing to a full bottle.', category: '生活與選物', mastered: true },
+      { id: 'w14', word: 'hands-off', phonetic: '[ˈhændzˈɔf]', meaning: '不插手的；全自動無需動手的', example: 'This smart brewer offers a hands-off coffee experience.', category: '器具與設計', mastered: true },
       { id: 'w15', word: 'sleek', phonetic: '[slik]', meaning: '時尚流線型的；光滑的', example: 'The new laptop has a very sleek design.', category: '器具與設計', mastered: false },
-      { id: 'w16', word: 'handheld', phonetic: '[ˈhændˌhɛld]', meaning: '手持式的', example: 'A handheld frother makes creamy milk in seconds.', category: '器具與設計', mastered: false },
-      { id: 'w17', word: 'chore', phonetic: '[tʃor]', meaning: '雜務；令人厭煩的日常工作', example: 'Cleaning the blender used to be a daily chore.', category: '生活與選物', mastered: false },
-      { id: 'w18', word: 'compatible', phonetic: '[kəmˈpætəbḷ]', meaning: '相容的；合得來的', example: 'Is this filter compatible with my coffee maker?', category: '器具與設計', mastered: false },
-      { id: 'w19', word: 'elevate', phonetic: '[ˈɛləˌvet]', meaning: '提升；提高（品質、層次）', example: 'Good glassware can elevate your dining experience.', category: '形容詞與動作', mastered: false },
-      { id: 'w20', word: 'ritual', phonetic: '[ˈrɪtʃʊəl]', meaning: '儀式；日常習慣', example: 'Making pour-over coffee is my morning ritual.', category: '生活與選物', mastered: false },
+      { id: 'w16', word: 'handheld', phonetic: '[ˈhændˌhɛld]', meaning: '手持式的', example: 'A handheld frother makes creamy milk in seconds.', category: '器具與設計', mastered: true },
+      { id: 'w17', word: 'chore', phonetic: '[tʃor]', meaning: '雜務；令人厭煩的日常工作', example: 'Cleaning the blender used to be a daily chore.', category: '生活與選物', mastered: true },
+      { id: 'w18', word: 'compatible', phonetic: '[kəmˈpætəbḷ]', meaning: '相容的；合得來的', example: 'Is this filter compatible with my coffee maker?', category: '器具與設計', mastered: true },
+      { id: 'w19', word: 'elevate', phonetic: '[ˈɛləˌvet]', meaning: '提升；提高（品質、層次）', example: 'Good glassware can elevate your dining experience.', category: '形容詞與動作', mastered: true },
+      { id: 'w20', word: 'ritual', phonetic: '[ˈrɪtʃʊəl]', meaning: '儀式；日常習慣', example: 'Making pour-over coffee is my morning ritual.', category: '生活與選物', mastered: true },
       { id: 'w21', word: 'centrifuge', phonetic: '[ˈsɛntrəˌfjudʒ]', meaning: '離心機', example: 'The lab uses a centrifuge to separate liquids.', category: '器具與設計', mastered: false },
       { id: 'w22', word: 'legions', phonetic: '[ˈlidʒənz]', meaning: '大批；眾多（legion 的複數）', example: 'The brand has legions of loyal fans.', category: '人物與社群', mastered: false },
       { id: 'w23', word: 'desktop', phonetic: '[ˈdɛskˌtɑp]', meaning: '桌面的；桌上型電腦', example: 'Keep this small organizer on your desktop.', category: '器具與設計', mastered: false },
@@ -361,7 +378,29 @@
       { id: 'w56', word: 'originated', phonetic: '[əˈrɪdʒəˌnetɪd]', meaning: '起源於；首創（originate 的過去式）', example: 'This classic recipe originated in New Orleans in the 1800s.', category: '形容詞與動作', mastered: false },
       { id: 'w57', word: 'renown', phonetic: '[rɪˈnaʊn]', meaning: '名望；聲譽', example: 'The bartender gained international renown for his classic twists.', category: '人物與社群', mastered: false },
       { id: 'w58', word: 'courtesy', phonetic: '[ˈkɝtəsɪ]', meaning: '禮貌；好意；（by courtesy of）承蒙提供', example: 'The vintage recipe was shared courtesy of a local collector.', category: '人物與社群', mastered: false },
-      { id: 'w59', word: 'well-known', phonetic: '[ˈwɛlˈnon]', meaning: '著名的；眾所周知的；出名的', example: 'This cocktail bar is well-known for its creative use of local ingredients.', category: '形容詞與動作', mastered: false }
+      { id: 'w59', word: 'well-known', phonetic: '[ˈwɛlˈnon]', meaning: '著名的；眾所周知的；出名的', example: 'This cocktail bar is well-known for its creative use of local ingredients.', category: '形容詞與動作', mastered: false },
+      { id: 'w60', word: 'gain', phonetic: '[gen]', meaning: '獲得；增加；取得', example: 'Bartenders gain deeper insight into flavor balance through testing.', category: '形容詞與動作', mastered: false },
+      { id: 'w61', word: 'It speeds up experimentation and makes playing with ingredients a lot more approachable.', phonetic: '[Sentence]', meaning: '這能加快實驗速度，並讓嘗試搭配食材變得平易近人許多。', example: 'speed up 加快；experimentation 實驗；playing with ingredients 嘗試搭配食材；approachable 平易近人、容易上手的。', category: '整句解析', mastered: false },
+      { id: 'w62', word: 'stamp', phonetic: '[stæmp]', meaning: '郵票；印章；跺腳', example: 'She pressed a vintage stamp onto the tasting notebook.', category: '生活與選物', mastered: false },
+      { id: 'w63', word: 'gulp', phonetic: '[gʌlp]', meaning: '大口吞嚥；大口喝下', example: 'She gulped down her drink and made a hasty exit.', category: '飲食與品飲', mastered: false },
+      { id: 'w64', word: 'divisive', phonetic: '[dɪˈvaɪsɪv]', meaning: '引發分歧的；造成對立的', example: 'The new menu\'s bold flavor pairings proved somewhat divisive.', category: '形容詞與動作', mastered: false },
+      { id: 'w65', word: 'courageous', phonetic: '[kəˈredʒəs]', meaning: '勇敢的；無畏的', example: 'It takes a courageous palate to try fermented spirits.', category: '形容詞與動作', mastered: false },
+      { id: 'w66', word: 'canonized', phonetic: '[ˈkænəˌnaɪzd]', meaning: '封聖的；奉為經典的（canonize 的過去分詞）', example: 'That cocktail was canonized in vintage bar guides.', category: '人物與社群', mastered: false },
+      { id: 'w67', word: 'florality', phonetic: '[flɔˈrælətɪ]', meaning: '花香調；花卉特質', example: 'Elderflower liqueur adds delicate florality to the spritz.', category: '飲食與品飲', mastered: false },
+      { id: 'w68', word: 'abridged', phonetic: '[əˈbrɪdʒd]', meaning: '節略的；刪節的', example: 'We read an abridged history of classic cocktails.', category: '形容詞與動作', mastered: false },
+      { id: 'w69', word: 'moniker', phonetic: '[ˈmɑnɪkɚ]', meaning: '綽號；別名；稱號', example: 'His signature twist earned him the moniker "The Smoke King."', category: '人物與社群', mastered: false },
+      { id: 'w70', word: 'mint sprig', phonetic: '[mɪnt sprɪg]', meaning: '薄荷嫩枝；薄荷小枝', example: 'Garnish the glass with a fresh mint sprig.', category: '飲食與品飲', mastered: false },
+      { id: 'w71', word: 'was adopted by', phonetic: '[wəz əˈdɑptɪd baɪ]', meaning: '被……採用；被……收編', example: 'The garnish was adopted by bars worldwide.', category: '形容詞與動作', mastered: false },
+      { id: 'w72', word: 'halcyon days', phonetic: '[ˈhælsɪən dez]', meaning: '鼎盛時期；黃金歲月；平靜美好的日子', example: 'Many patrons reminisce about the halcyon days of speakeasies.', category: '人物與社群', mastered: false },
+      { id: 'w73', word: 'encourage', phonetic: '[ɪnˈkɝɪdʒ]', meaning: '鼓勵；促進；促使', example: 'Gentle acidity can encourage a cleaner finish.', category: '形容詞與動作', mastered: false },
+      { id: 'w74', word: 'opt', phonetic: '[ɑpt]', meaning: '選擇；決定（常搭配 opt for）', example: 'Guests often opt for low-ABV drinks on weeknights.', category: '形容詞與動作', mastered: false },
+      { id: 'w75', word: 'restraint', phonetic: '[rɪˈstrent]', meaning: '克制；節制；含蓄', example: 'Great bartending often relies on restraint rather than excess.', category: '人物與社群', mastered: false },
+      { id: 'w76', word: 'admirable', phonetic: '[ˈædmərəbḷ]', meaning: '令人欽佩的；可嘉的', example: 'Her dedication to seasonal prep is truly admirable.', category: '形容詞與動作', mastered: false },
+      { id: 'w77', word: 'provoked', phonetic: '[prəˈvokt]', meaning: '激發；引起；挑起（provoke 的過去式）', example: 'The smoky aroma provoked curious questions at the bar.', category: '形容詞與動作', mastered: false },
+      { id: 'w78', word: 'distinguished', phonetic: '[dɪˈstɪŋgwɪʃt]', meaning: '傑出的；卓越的；有辨識度的', example: 'He is a distinguished figure in spirits journalism.', category: '人物與社群', mastered: false },
+      { id: 'w79', word: 'orator', phonetic: '[ˈɔrətɚ]', meaning: '演說家；雄辯家（原輸入拼字：orater）', example: 'As a charismatic orator, he captivated the seminar crowd.', category: '人物與社群', mastered: false },
+      { id: 'w80', word: 'wit', phonetic: '[wɪt]', meaning: '機智；幽默感', example: 'Her conversation sparkled with her own subtle blend of wit and charm.', category: '人物與社群', mastered: false },
+      { id: 'w81', word: 'subtle', phonetic: '[ˈsʌtḷ]', meaning: '微妙的；細膩的；不易察覺的', example: 'A subtle hint of citrus lifts the entire drink.', category: '形容詞與動作', mastered: false }
     ];
 
     let words = [];
@@ -399,7 +438,6 @@
         try {
           const parsed = JSON.parse(savedRaw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            // Non-destructive merge: keep user's existing progress & custom words, append any new DEFAULT_WORDS
             const existingMap = new Map(parsed.map(item => [item.word.toLowerCase().trim(), item]));
             DEFAULT_WORDS.forEach(defItem => {
               const key = defItem.word.toLowerCase().trim();
@@ -423,6 +461,11 @@
       safeSetStorage(STORAGE_KEY, JSON.stringify(words));
     }
 
+    function getAllCategories() {
+      const fromWords = words.map(w => w.category).filter(Boolean);
+      return [...new Set([...CORE_CATEGORIES, ...fromWords])];
+    }
+
     function updateCategoryDropdown() {
       const select = document.getElementById('categoryFilter');
       const currentVal = select.value;
@@ -436,6 +479,58 @@
       });
       if (categories.includes(currentVal)) {
         select.value = currentVal;
+      }
+    }
+
+    function populateModalCategorySelect(selectedCat) {
+      const select = document.getElementById('inputCategorySelect');
+      const customWrap = document.getElementById('customCategoryWrap');
+      const customInput = document.getElementById('inputCustomCategory');
+      const categories = getAllCategories();
+
+      select.innerHTML = '';
+      categories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        select.appendChild(opt);
+      });
+
+      const newOpt = document.createElement('option');
+      newOpt.value = '__custom__';
+      newOpt.textContent = '＋ 新增自訂分類...';
+      select.appendChild(newOpt);
+
+      if (selectedCat && categories.includes(selectedCat)) {
+        select.value = selectedCat;
+        customWrap.classList.add('hidden');
+        customInput.required = false;
+        customInput.value = '';
+      } else if (selectedCat) {
+        select.value = '__custom__';
+        customWrap.classList.remove('hidden');
+        customInput.required = true;
+        customInput.value = selectedCat;
+      } else {
+        select.value = categories[0] || '器具與設計';
+        customWrap.classList.add('hidden');
+        customInput.required = false;
+        customInput.value = '';
+      }
+    }
+
+    function handleCategorySelectChange() {
+      const select = document.getElementById('inputCategorySelect');
+      const customWrap = document.getElementById('customCategoryWrap');
+      const customInput = document.getElementById('inputCustomCategory');
+      if (select.value === '__custom__') {
+        customWrap.classList.remove('hidden');
+        customInput.required = true;
+        customInput.focus();
+      } else {
+        customWrap.classList.add('hidden');
+        customInput.required = false;
+        customInput.value = '';
       }
     }
 
@@ -673,6 +768,7 @@
       document.getElementById('modalTitle').textContent = '新增單字';
       document.getElementById('editId').value = '';
       document.getElementById('wordForm').reset();
+      populateModalCategorySelect('器具與設計');
       document.getElementById('wordModal').classList.remove('hidden');
     }
 
@@ -683,7 +779,7 @@
       document.getElementById('editId').value = item.id;
       document.getElementById('inputWord').value = item.word;
       document.getElementById('inputPhonetic').value = item.phonetic || '';
-      document.getElementById('inputCategory').value = item.category || '';
+      populateModalCategorySelect(item.category || '自訂生字');
       document.getElementById('inputMeaning').value = item.meaning;
       document.getElementById('inputExample').value = item.example || '';
       document.getElementById('wordModal').classList.remove('hidden');
@@ -698,7 +794,9 @@
       const id = document.getElementById('editId').value;
       const word = document.getElementById('inputWord').value.trim();
       const phonetic = document.getElementById('inputPhonetic').value.trim();
-      const category = document.getElementById('inputCategory').value.trim() || '自訂生字';
+      const selectVal = document.getElementById('inputCategorySelect').value;
+      const customVal = document.getElementById('inputCustomCategory').value.trim();
+      const category = (selectVal === '__custom__' ? customVal : selectVal) || '自訂生字';
       const meaning = document.getElementById('inputMeaning').value.trim();
       const example = document.getElementById('inputExample').value.trim();
 
@@ -780,7 +878,7 @@
     // Keyboard navigation in flashcard mode
     document.addEventListener('keydown', (e) => {
       if (currentMode !== 'flashcard') return;
-      if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+      if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'SELECT') return;
       if (e.code === 'Space') {
         e.preventDefault();
         flipCard();
