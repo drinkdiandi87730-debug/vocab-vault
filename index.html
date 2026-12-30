@@ -227,7 +227,7 @@
 
               <p class="text-xs font-semibold text-[#8C857B] uppercase tracking-wider mb-1">實用例句</p>
               <div class="bg-[#FAF8F5] rounded-xl p-3.5 border border-[#EDE8E0] flex items-start justify-between gap-2">
-                <p id="fcExample" class="text-sm text-[#2D332F] leading-relaxed">Example sentence.</p>
+                <p id="fcExample" class="text-sm text-[#2D332F] leading-relaxed whitespace-pre-line">Example sentence.</p>
                 <button onclick="event.stopPropagation(); speakCurrentExample()" class="p-1.5 rounded-lg hover:bg-[#EAE4DA] text-[#5C635E] shrink-0" title="朗讀例句">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                 </button>
@@ -318,11 +318,11 @@
       '自訂生字'
     ];
 
-    // 完整預載 79 筆詞彙（已合併 2026-12-23 備份熟記進度 + 本次 16 筆新增詞彙）
+    // 完整預載 85 筆詞彙（合併 2026-12-30 備份進度 + 4 筆新詞彙）
     const DEFAULT_WORDS = [
       { id: 'w1', word: 'flask', phonetic: '[flæsk]', meaning: '燒瓶；扁平隨身酒壺', example: 'He carried warm tea in a metal flask.', category: '器具與設計', mastered: true },
       { id: 'w2', word: 'aeration', phonetic: '[ˌɛrˈeʃən]', meaning: '充氣；通風；（酒類）醒酒', example: 'Wine needs aeration to release its full flavor.', category: '飲食與品飲', mastered: true },
-      { id: 'w3', word: 'subjected', phonetic: '[səbˈdʒɛktɪd]', meaning: '使遭受；使經歷（subject 的過去式）', example: 'The glass was subjected to extreme heat.', category: '形容詞與動作', mastered: false },
+      { id: 'w3', word: 'subjected', phonetic: '[səbˈdʒɛktɪd]', meaning: '使遭受；使經歷（subject 的過去式）', example: 'The glass was subjected to extreme heat.', category: '形容詞與動作', mastered: true },
       { id: 'w4', word: 'awkwardly', phonetic: '[ˈɔkwɚdlɪ]', meaning: '笨拙地；尷尬地', example: 'She smiled awkwardly when she forgot his name.', category: '形容詞與動作', mastered: true },
       { id: 'w5', word: 'tchotchke', phonetic: '[ˈtʃɑtʃkə]', meaning: '小擺設；廉價小飾品', example: 'Her desk is full of cute tchotchkes from her trips.', category: '生活與選物', mastered: false },
       { id: 'w6', word: 'experts', phonetic: '[ˈɛkspɝts]', meaning: '專家（expert 的複數）', example: 'Coffee experts recommend grinding beans fresh.', category: '人物與社群', mastered: true },
@@ -334,73 +334,77 @@
       { id: 'w12', word: 'heading', phonetic: '[ˈhɛdɪŋ]', meaning: '標題；前往（head 的現在分詞）', example: 'We are heading to the coffee shop now.', category: '形容詞與動作', mastered: true },
       { id: 'w13', word: 'committing', phonetic: '[kəˈmɪtɪŋ]', meaning: '承諾；投入；決定購買（commit 的現在分詞）', example: 'Try a sample before committing to a full bottle.', category: '生活與選物', mastered: true },
       { id: 'w14', word: 'hands-off', phonetic: '[ˈhændzˈɔf]', meaning: '不插手的；全自動無需動手的', example: 'This smart brewer offers a hands-off coffee experience.', category: '器具與設計', mastered: true },
-      { id: 'w15', word: 'sleek', phonetic: '[slik]', meaning: '時尚流線型的；光滑的', example: 'The new laptop has a very sleek design.', category: '器具與設計', mastered: false },
+      { id: 'w15', word: 'sleek', phonetic: '[slik]', meaning: '時尚流線型的；光滑的', example: 'The new laptop has a very sleek design.', category: '器具與設計', mastered: true },
       { id: 'w16', word: 'handheld', phonetic: '[ˈhændˌhɛld]', meaning: '手持式的', example: 'A handheld frother makes creamy milk in seconds.', category: '器具與設計', mastered: true },
       { id: 'w17', word: 'chore', phonetic: '[tʃor]', meaning: '雜務；令人厭煩的日常工作', example: 'Cleaning the blender used to be a daily chore.', category: '生活與選物', mastered: true },
       { id: 'w18', word: 'compatible', phonetic: '[kəmˈpætəbḷ]', meaning: '相容的；合得來的', example: 'Is this filter compatible with my coffee maker?', category: '器具與設計', mastered: true },
       { id: 'w19', word: 'elevate', phonetic: '[ˈɛləˌvet]', meaning: '提升；提高（品質、層次）', example: 'Good glassware can elevate your dining experience.', category: '形容詞與動作', mastered: true },
       { id: 'w20', word: 'ritual', phonetic: '[ˈrɪtʃʊəl]', meaning: '儀式；日常習慣', example: 'Making pour-over coffee is my morning ritual.', category: '生活與選物', mastered: true },
-      { id: 'w21', word: 'centrifuge', phonetic: '[ˈsɛntrəˌfjudʒ]', meaning: '離心機', example: 'The lab uses a centrifuge to separate liquids.', category: '器具與設計', mastered: false },
-      { id: 'w22', word: 'legions', phonetic: '[ˈlidʒənz]', meaning: '大批；眾多（legion 的複數）', example: 'The brand has legions of loyal fans.', category: '人物與社群', mastered: false },
-      { id: 'w23', word: 'desktop', phonetic: '[ˈdɛskˌtɑp]', meaning: '桌面的；桌上型電腦', example: 'Keep this small organizer on your desktop.', category: '器具與設計', mastered: false },
-      { id: 'w24', word: 'tattooed', phonetic: '[tæˈtud]', meaning: '刺青的；印有圖案的（tattoo 的過去分詞）', example: 'The bottle is tattooed with vintage floral patterns.', category: '器具與設計', mastered: false },
-      { id: 'w25', word: 'splurge', phonetic: '[splɝdʒ]', meaning: '揮霍；痛快地花一筆錢', example: 'I decided to splurge on a luxury candle.', category: '生活與選物', mastered: false },
-      { id: 'w26', word: 'scientifically', phonetic: '[ˌsaɪənˈtɪfɪkḷɪ]', meaning: '科學地；系統地', example: 'The product was scientifically tested for safety.', category: '形容詞與動作', mastered: false },
-      { id: 'w27', word: 'aspect', phonetic: '[ˈæspɛkt]', meaning: '方面；外觀', example: 'Design is an important aspect of this product.', category: '形容詞與動作', mastered: false },
-      { id: 'w28', word: 'strikes', phonetic: '[straɪks]', meaning: '給人……印象；打擊（strike 的第三人稱單數）', example: 'What strikes me most is its bright color.', category: '形容詞與動作', mastered: false },
-      { id: 'w29', word: 'practically', phonetic: '[ˈpræktɪkḷɪ]', meaning: '幾乎；實際上', example: 'The glass is practically unbreakable.', category: '形容詞與動作', mastered: false },
-      { id: 'w30', word: 'durable', phonetic: '[ˈdjʊrəbḷ]', meaning: '耐用的；持久的', example: 'Stainless steel is very durable for daily use.', category: '器具與設計', mastered: false },
-      { id: 'w31', word: 'scale', phonetic: '[skel]', meaning: '磅秤；規模', example: 'Use a kitchen scale to weigh the coffee beans.', category: '器具與設計', mastered: false },
-      { id: 'w32', word: 'dialed', phonetic: '[ˈdaɪəld]', meaning: '精準調整好的（dial 的過去分詞）', example: 'He got his espresso recipe completely dialed in.', category: '飲食與品飲', mastered: false },
-      { id: 'w33', word: 'digital scale', phonetic: '[ˈdɪdʒɪtḷ skel]', meaning: '電子秤', example: 'A digital scale gives you exact measurements.', category: '器具與設計', mastered: false },
-      { id: 'w34', word: 'standouts', phonetic: '[ˈstændˌaʊts]', meaning: '傑出的人或物；亮點（standout 的複數）', example: 'These two mugs are the standouts of the collection.', category: '生活與選物', mastered: false },
-      { id: 'w35', word: 'collaboration', phonetic: '[kəˌlæbəˈreʃən]', meaning: '合作；聯名', example: 'This cup is a collaboration between two artists.', category: '生活與選物', mastered: false },
-      { id: 'w36', word: 'freaky', phonetic: '[ˈfrikɪ]', meaning: '奇特的；嚇人的；狂熱的', example: 'That magic trick was a little freaky.', category: '形容詞與動作', mastered: false },
-      { id: 'w37', word: 'labeled', phonetic: '[ˈlebḷd]', meaning: '貼有標籤的（label 的過去分詞）', example: 'All the spice jars are neatly labeled.', category: '生活與選物', mastered: false },
-      { id: 'w38', word: 'route', phonetic: '[rut] / [raʊt]', meaning: '路線；途徑', example: 'Taking the scenic route takes ten minutes longer.', category: '生活與選物', mastered: false },
-      { id: 'w39', word: 'festive', phonetic: '[ˈfɛstɪv]', meaning: '節慶的；歡樂的', example: 'The red and gold cups look very festive.', category: '形容詞與動作', mastered: false },
-      { id: 'w40', word: 'selves', phonetic: '[sɛlvz]', meaning: '自己（self 的複數）', example: 'People often buy gifts for their future selves.', category: '人物與社群', mastered: false },
-      { id: 'w41', word: 'procuring', phonetic: '[prəˈkjʊrɪŋ]', meaning: '採購；取得（procure 的現在分詞）', example: 'They specialize in procuring rare tea leaves.', category: '生活與選物', mastered: false },
-      { id: 'w42', word: 'mesmerizing', phonetic: '[ˈmɛzməˌraɪzɪŋ]', meaning: '令人著迷的；催眠般的', example: 'Watching the swirling liquid is mesmerizing.', category: '形容詞與動作', mastered: false },
-      { id: 'w43', word: 'bubbliest', phonetic: '[ˈbʌblɪɪst]', meaning: '最多泡泡的；最活潑的（bubbly 的最高級）', example: 'This is the bubbliest sparkling water I have tried.', category: '飲食與品飲', mastered: false },
-      { id: 'w44', word: 'Bobo makes the statement glassware of the moment.', phonetic: '[Sentence]', meaning: 'Bobo 打造了時下最吸睛（最具代表性）的玻璃器皿。', example: 'statement 作形容詞指「展現個人風格、搶眼吸睛的」；of the moment 指「當下最紅的、時下最流行的」。', category: '整句解析', mastered: false },
-      { id: 'w45', word: 'slurped', phonetic: '[slɝpt]', meaning: '發出吸吮聲地喝（或吃）；大聲啜飲（原形：slurp）', example: 'He slurped his hot ramen noodles loudly.', category: '飲食與品飲', mastered: false },
-      { id: 'w46', word: 'launch', phonetic: '[lɔntʃ]', meaning: '推出；發表；發射', example: 'The bar will launch its new autumn cocktail menu next week.', category: '形容詞與動作', mastered: false },
-      { id: 'w47', word: 'scene', phonetic: '[sin]', meaning: '圈子；領域；場景；現場', example: 'She is well known in the local cocktail scene.', category: '人物與社群', mastered: false },
-      { id: 'w48', word: 'geeks', phonetic: '[giks]', meaning: '狂熱者；行家；極客（geek 的複數）', example: 'Coffee geeks love debating water temperature and grind size.', category: '人物與社群', mastered: false },
-      { id: 'w49', word: 'astonished', phonetic: '[əˈstɑnɪʃt]', meaning: '感到十分驚訝的（astonish 的過去分詞）', example: 'Guests were astonished by the crystal-clear milk punch.', category: '形容詞與動作', mastered: false },
-      { id: 'w50', word: 'reed', phonetic: '[rid]', meaning: '蘆葦；（早期）吸管；簧片', example: 'Early drinkers sipped beverages through a hollow reed.', category: '器具與設計', mastered: false },
+      { id: 'w21', word: 'centrifuge', phonetic: '[ˈsɛntrəˌfjudʒ]', meaning: '離心機', example: 'The lab uses a centrifuge to separate liquids.', category: '器具與設計', mastered: true },
+      { id: 'w22', word: 'legions', phonetic: '[ˈlidʒənz]', meaning: '大批；眾多（legion 的複數）', example: 'The brand has legions of loyal fans.', category: '人物與社群', mastered: true },
+      { id: 'w23', word: 'desktop', phonetic: '[ˈdɛskˌtɑp]', meaning: '桌面的；桌上型電腦', example: 'Keep this small organizer on your desktop.', category: '器具與設計', mastered: true },
+      { id: 'w24', word: 'tattooed', phonetic: '[tæˈtud]', meaning: '刺青的；印有圖案的（tattoo 的過去分詞）', example: 'The bottle is tattooed with vintage floral patterns.', category: '器具與設計', mastered: true },
+      { id: 'w25', word: 'splurge', phonetic: '[splɝdʒ]', meaning: '揮霍；痛快地花一筆錢', example: 'I decided to splurge on a luxury candle.', category: '生活與選物', mastered: true },
+      { id: 'w26', word: 'scientifically', phonetic: '[ˌsaɪənˈtɪfɪkḷɪ]', meaning: '科學地；系統地', example: 'The product was scientifically tested for safety.', category: '形容詞與動作', mastered: true },
+      { id: 'w27', word: 'aspect', phonetic: '[ˈæspɛkt]', meaning: '方面；外觀', example: 'Design is an important aspect of this product.', category: '形容詞與動作', mastered: true },
+      { id: 'w28', word: 'strikes', phonetic: '[straɪks]', meaning: '給人……印象；打擊（strike 的第三人稱單數）', example: 'What strikes me most is its bright color.', category: '形容詞與動作', mastered: true },
+      { id: 'w29', word: 'practically', phonetic: '[ˈpræktɪkḷɪ]', meaning: '幾乎；實際上', example: 'The glass is practically unbreakable.', category: '形容詞與動作', mastered: true },
+      { id: 'w30', word: 'durable', phonetic: '[ˈdjʊrəbḷ]', meaning: '耐用的；持久的', example: 'Stainless steel is very durable for daily use.', category: '器具與設計', mastered: true },
+      { id: 'w31', word: 'scale', phonetic: '[skel]', meaning: '磅秤；規模', example: 'Use a kitchen scale to weigh the coffee beans.', category: '器具與設計', mastered: true },
+      { id: 'w32', word: 'dialed', phonetic: '[ˈdaɪəld]', meaning: '精準調整好的（dial 的過去分詞）', example: 'He got his espresso recipe completely dialed in.', category: '飲食與品飲', mastered: true },
+      { id: 'w33', word: 'digital scale', phonetic: '[ˈdɪdʒɪtḷ skel]', meaning: '電子秤', example: 'A digital scale gives you exact measurements.', category: '器具與設計', mastered: true },
+      { id: 'w34', word: 'standouts', phonetic: '[ˈstændˌaʊts]', meaning: '傑出的人或物；亮點（standout 的複數）', example: 'These two mugs are the standouts of the collection.', category: '生活與選物', mastered: true },
+      { id: 'w35', word: 'collaboration', phonetic: '[kəˌlæbəˈreʃən]', meaning: '合作；聯名', example: 'This cup is a collaboration between two artists.', category: '生活與選物', mastered: true },
+      { id: 'w36', word: 'freaky', phonetic: '[ˈfrikɪ]', meaning: '奇特的；嚇人的；狂熱的', example: 'That magic trick was a little freaky.', category: '形容詞與動作', mastered: true },
+      { id: 'w37', word: 'labeled', phonetic: '[ˈlebḷd]', meaning: '貼有標籤的（label 的過去分詞）', example: 'All the spice jars are neatly labeled.', category: '生活與選物', mastered: true },
+      { id: 'w38', word: 'route', phonetic: '[rut] / [raʊt]', meaning: '路線；途徑', example: 'Taking the scenic route takes ten minutes longer.', category: '生活與選物', mastered: true },
+      { id: 'w39', word: 'festive', phonetic: '[ˈfɛstɪv]', meaning: '節慶的；歡樂的', example: 'The red and gold cups look very festive.', category: '形容詞與動作', mastered: true },
+      { id: 'w40', word: 'selves', phonetic: '[sɛlvz]', meaning: '自己（self 的複數）', example: 'People often buy gifts for their future selves.', category: '人物與社群', mastered: true },
+      { id: 'w41', word: 'procuring', phonetic: '[prəˈkjʊrɪŋ]', meaning: '採購；取得（procure 的現在分詞）', example: 'They specialize in procuring rare tea leaves.', category: '生活與選物', mastered: true },
+      { id: 'w42', word: 'mesmerizing', phonetic: '[ˈmɛzməˌraɪzɪŋ]', meaning: '令人著迷的；催眠般的', example: 'Watching the swirling liquid is mesmerizing.', category: '形容詞與動作', mastered: true },
+      { id: 'w43', word: 'bubbliest', phonetic: '[ˈbʌblɪɪst]', meaning: '最多泡泡的；最活潑的（bubbly 的最高級）', example: 'This is the bubbliest sparkling water I have tried.', category: '飲食與品飲', mastered: true },
+      { id: 'w44', word: 'Bobo makes the statement glassware of the moment.', phonetic: '[Sentence]', meaning: 'Bobo 打造了時下最吸睛（最具代表性）的玻璃器皿。', example: 'statement 作形容詞指「展現個人風格、搶眼吸睛的」；of the moment 指「當下最紅的、時下最流行的」。', category: '整句解析', mastered: true },
+      { id: 'w45', word: 'slurped', phonetic: '[slɝpt]', meaning: '發出吸吮聲地喝（或吃）；大聲啜飲（原形：slurp）', example: 'He slurped his hot ramen noodles loudly.', category: '飲食與品飲', mastered: true },
+      { id: 'w46', word: 'launch', phonetic: '[lɔntʃ]', meaning: '推出；發表；發射', example: 'The bar will launch its new autumn cocktail menu next week.', category: '形容詞與動作', mastered: true },
+      { id: 'w47', word: 'scene', phonetic: '[sin]', meaning: '圈子；領域；場景；現場', example: 'She is well known in the local cocktail scene.', category: '人物與社群', mastered: true },
+      { id: 'w48', word: 'geeks', phonetic: '[giks]', meaning: '狂熱者；行家；極客（geek 的複數）', example: 'Coffee geeks love debating water temperature and grind size.', category: '人物與社群', mastered: true },
+      { id: 'w49', word: 'astonished', phonetic: '[əˈstɑnɪʃt]', meaning: '感到十分驚訝的（astonish 的過去分詞）', example: 'Guests were astonished by the crystal-clear milk punch.', category: '形容詞與動作', mastered: true },
+      { id: 'w50', word: 'reed', phonetic: '[rid]', meaning: '蘆葦；（早期）吸管；簧片', example: 'Early drinkers sipped beverages through a hollow reed.', category: '器具與設計', mastered: true },
       { id: 'w51', word: 'ecstasy', phonetic: '[ˈɛkstəsɪ]', meaning: '狂喜；入迷；極度快樂', example: 'He closed his eyes in pure ecstasy after the first sip.', category: '形容詞與動作', mastered: false },
-      { id: 'w52', word: 'paused', phonetic: '[pɔzd]', meaning: '停頓；暫停（pause 的過去式）', example: 'She paused briefly before adding the final garnish.', category: '形容詞與動作', mastered: false },
-      { id: 'w53', word: 'goblet', phonetic: '[ˈgɑblɪt]', meaning: '高腳酒杯；大酒杯', example: 'The spiced wine was served in a heavy silver goblet.', category: '器具與設計', mastered: false },
+      { id: 'w52', word: 'paused', phonetic: '[pɔzd]', meaning: '停頓；暫停（pause 的過去式）', example: 'She paused briefly before adding the final garnish.', category: '形容詞與動作', mastered: true },
+      { id: 'w53', word: 'goblet', phonetic: '[ˈgɑblɪt]', meaning: '高腳酒杯；大酒杯', example: 'The spiced wine was served in a heavy silver goblet.', category: '器具與設計', mastered: true },
       { id: 'w54', word: 'drained', phonetic: '[drend]', meaning: '喝乾；排乾；精疲力竭的（drain 的過去式）', example: 'He drained his glass in one quick gulp.', category: '飲食與品飲', mastered: false },
-      { id: 'w55', word: 'invention', phonetic: '[ɪnˈvɛnʃən]', meaning: '發明；創意；虛構', example: 'The modern cocktail shaker was a game-changing invention.', category: '器具與設計', mastered: false },
-      { id: 'w56', word: 'originated', phonetic: '[əˈrɪdʒəˌnetɪd]', meaning: '起源於；首創（originate 的過去式）', example: 'This classic recipe originated in New Orleans in the 1800s.', category: '形容詞與動作', mastered: false },
-      { id: 'w57', word: 'renown', phonetic: '[rɪˈnaʊn]', meaning: '名望；聲譽', example: 'The bartender gained international renown for his classic twists.', category: '人物與社群', mastered: false },
-      { id: 'w58', word: 'courtesy', phonetic: '[ˈkɝtəsɪ]', meaning: '禮貌；好意；（by courtesy of）承蒙提供', example: 'The vintage recipe was shared courtesy of a local collector.', category: '人物與社群', mastered: false },
-      { id: 'w59', word: 'well-known', phonetic: '[ˈwɛlˈnon]', meaning: '著名的；眾所周知的；出名的', example: 'This cocktail bar is well-known for its creative use of local ingredients.', category: '形容詞與動作', mastered: false },
-      { id: 'w60', word: 'gain', phonetic: '[gen]', meaning: '獲得；增加；取得', example: 'Bartenders gain deeper insight into flavor balance through testing.', category: '形容詞與動作', mastered: false },
+      { id: 'w55', word: 'invention', phonetic: '[ɪnˈvɛnʃən]', meaning: '發明；創意；虛構', example: 'The modern cocktail shaker was a game-changing invention.', category: '器具與設計', mastered: true },
+      { id: 'w56', word: 'originated', phonetic: '[əˈrɪdʒəˌnetɪd]', meaning: '起源於；首創（originate 的過去式）', example: 'This classic recipe originated in New Orleans in the 1800s.', category: '形容詞與動作', mastered: true },
+      { id: 'w57', word: 'renown', phonetic: '[rɪˈnaʊn]', meaning: '名望；聲譽', example: 'The bartender gained international renown for his classic twists.', category: '人物與社群', mastered: true },
+      { id: 'w58', word: 'courtesy', phonetic: '[ˈkɝtəsɪ]', meaning: '禮貌；好意；（by courtesy of）承蒙提供', example: '1. You might get along better with your parents if you showed them some courtesy.\n\n2.  He could at least have had the courtesy to say sorry.\n\n3. He got his black eye courtesy of a bloke he insulted at the bar last night.', category: '人物與社群', mastered: false },
+      { id: 'w59', word: 'well-known', phonetic: '[ˈwɛlˈnon]', meaning: '著名的；眾所周知的；出名的', example: 'This cocktail bar is well-known for its creative use of local ingredients.', category: '形容詞與動作', mastered: true },
+      { id: 'w60', word: 'gain', phonetic: '[gen]', meaning: '獲得；增加；取得', example: 'Bartenders gain deeper insight into flavor balance through testing.', category: '形容詞與動作', mastered: true },
       { id: 'w61', word: 'It speeds up experimentation and makes playing with ingredients a lot more approachable.', phonetic: '[Sentence]', meaning: '這能加快實驗速度，並讓嘗試搭配食材變得平易近人許多。', example: 'speed up 加快；experimentation 實驗；playing with ingredients 嘗試搭配食材；approachable 平易近人、容易上手的。', category: '整句解析', mastered: false },
-      { id: 'w62', word: 'stamp', phonetic: '[stæmp]', meaning: '郵票；印章；跺腳', example: 'She pressed a vintage stamp onto the tasting notebook.', category: '生活與選物', mastered: false },
+      { id: 'w62', word: 'stamp', phonetic: '[stæmp]', meaning: '郵票；印章；跺腳', example: 'She pressed a vintage stamp onto the tasting notebook.', category: '生活與選物', mastered: true },
       { id: 'w63', word: 'gulp', phonetic: '[gʌlp]', meaning: '大口吞嚥；大口喝下', example: 'She gulped down her drink and made a hasty exit.', category: '飲食與品飲', mastered: false },
-      { id: 'w64', word: 'divisive', phonetic: '[dɪˈvaɪsɪv]', meaning: '引發分歧的；造成對立的', example: 'The new menu\'s bold flavor pairings proved somewhat divisive.', category: '形容詞與動作', mastered: false },
-      { id: 'w65', word: 'courageous', phonetic: '[kəˈredʒəs]', meaning: '勇敢的；無畏的', example: 'It takes a courageous palate to try fermented spirits.', category: '形容詞與動作', mastered: false },
+      { id: 'w64', word: 'divisive', phonetic: '[dɪˈvaɪsɪv]', meaning: '引發分歧的；造成對立的', example: "The new menu's bold flavor pairings proved somewhat divisive.", category: '形容詞與動作', mastered: false },
+      { id: 'w65', word: 'courageous', phonetic: '[kəˈredʒəs]', meaning: '勇敢的；無畏的', example: 'It takes a courageous palate to try fermented spirits.', category: '形容詞與動作', mastered: true },
       { id: 'w66', word: 'canonized', phonetic: '[ˈkænəˌnaɪzd]', meaning: '封聖的；奉為經典的（canonize 的過去分詞）', example: 'That cocktail was canonized in vintage bar guides.', category: '人物與社群', mastered: false },
-      { id: 'w67', word: 'florality', phonetic: '[flɔˈrælətɪ]', meaning: '花香調；花卉特質', example: 'Elderflower liqueur adds delicate florality to the spritz.', category: '飲食與品飲', mastered: false },
+      { id: 'w67', word: 'florality', phonetic: '[flɔˈrælətɪ]', meaning: '花香調；花卉特質', example: 'Elderflower liqueur adds delicate florality to the spritz.', category: '飲食與品飲', mastered: true },
       { id: 'w68', word: 'abridged', phonetic: '[əˈbrɪdʒd]', meaning: '節略的；刪節的', example: 'We read an abridged history of classic cocktails.', category: '形容詞與動作', mastered: false },
       { id: 'w69', word: 'moniker', phonetic: '[ˈmɑnɪkɚ]', meaning: '綽號；別名；稱號', example: 'His signature twist earned him the moniker "The Smoke King."', category: '人物與社群', mastered: false },
-      { id: 'w70', word: 'mint sprig', phonetic: '[mɪnt sprɪg]', meaning: '薄荷嫩枝；薄荷小枝', example: 'Garnish the glass with a fresh mint sprig.', category: '飲食與品飲', mastered: false },
-      { id: 'w71', word: 'was adopted by', phonetic: '[wəz əˈdɑptɪd baɪ]', meaning: '被……採用；被……收編', example: 'The garnish was adopted by bars worldwide.', category: '形容詞與動作', mastered: false },
+      { id: 'w70', word: 'mint sprig', phonetic: '[mɪnt sprɪg]', meaning: '薄荷嫩枝；薄荷小枝', example: 'Garnish the glass with a fresh mint sprig.', category: '飲食與品飲', mastered: true },
+      { id: 'w71', word: 'was adopted by', phonetic: '[wəz əˈdɑptɪd baɪ]', meaning: '被……採用；被……收編', example: 'The garnish was adopted by bars worldwide.', category: '形容詞與動作', mastered: true },
       { id: 'w72', word: 'halcyon days', phonetic: '[ˈhælsɪən dez]', meaning: '鼎盛時期；黃金歲月；平靜美好的日子', example: 'Many patrons reminisce about the halcyon days of speakeasies.', category: '人物與社群', mastered: false },
-      { id: 'w73', word: 'encourage', phonetic: '[ɪnˈkɝɪdʒ]', meaning: '鼓勵；促進；促使', example: 'Gentle acidity can encourage a cleaner finish.', category: '形容詞與動作', mastered: false },
-      { id: 'w74', word: 'opt', phonetic: '[ɑpt]', meaning: '選擇；決定（常搭配 opt for）', example: 'Guests often opt for low-ABV drinks on weeknights.', category: '形容詞與動作', mastered: false },
-      { id: 'w75', word: 'restraint', phonetic: '[rɪˈstrent]', meaning: '克制；節制；含蓄', example: 'Great bartending often relies on restraint rather than excess.', category: '人物與社群', mastered: false },
-      { id: 'w76', word: 'admirable', phonetic: '[ˈædmərəbḷ]', meaning: '令人欽佩的；可嘉的', example: 'Her dedication to seasonal prep is truly admirable.', category: '形容詞與動作', mastered: false },
+      { id: 'w73', word: 'encourage', phonetic: '[ɪnˈkɝɪdʒ]', meaning: '鼓勵；促進；促使', example: 'Gentle acidity can encourage a cleaner finish.', category: '形容詞與動作', mastered: true },
+      { id: 'w74', word: 'opt', phonetic: '[ɑpt]', meaning: '選擇；決定（常搭配 opt for）', example: 'Guests often opt for low-ABV drinks on weeknights.', category: '形容詞與動作', mastered: true },
+      { id: 'w75', word: 'restraint', phonetic: '[rɪˈstrent]', meaning: '克制；節制；含蓄', example: 'Great bartending often relies on restraint rather than excess.', category: '人物與社群', mastered: true },
+      { id: 'w76', word: 'admirable', phonetic: '[ˈædmərəbḷ]', meaning: '令人欽佩的；可嘉的', example: 'Her dedication to seasonal prep is truly admirable.', category: '形容詞與動作', mastered: true },
       { id: 'w77', word: 'provoked', phonetic: '[prəˈvokt]', meaning: '激發；引起；挑起（provoke 的過去式）', example: 'The smoky aroma provoked curious questions at the bar.', category: '形容詞與動作', mastered: false },
       { id: 'w78', word: 'distinguished', phonetic: '[dɪˈstɪŋgwɪʃt]', meaning: '傑出的；卓越的；有辨識度的', example: 'He is a distinguished figure in spirits journalism.', category: '人物與社群', mastered: false },
       { id: 'w79', word: 'orator', phonetic: '[ˈɔrətɚ]', meaning: '演說家；雄辯家（原輸入拼字：orater）', example: 'As a charismatic orator, he captivated the seminar crowd.', category: '人物與社群', mastered: false },
       { id: 'w80', word: 'wit', phonetic: '[wɪt]', meaning: '機智；幽默感', example: 'Her conversation sparkled with her own subtle blend of wit and charm.', category: '人物與社群', mastered: false },
-      { id: 'w81', word: 'subtle', phonetic: '[ˈsʌtḷ]', meaning: '微妙的；細膩的；不易察覺的', example: 'A subtle hint of citrus lifts the entire drink.', category: '形容詞與動作', mastered: false }
+      { id: 'w81', word: 'subtle', phonetic: '[ˈsʌtḷ]', meaning: '微妙的；細膩的；不易察覺的', example: 'A subtle hint of citrus lifts the entire drink.', category: '形容詞與動作', mastered: true },
+      { id: 'w82', word: 'find your footing', phonetic: '[faɪnd jʊr ˈfʊtɪŋ]', meaning: '站穩腳步；逐漸適應並建立信心', example: 'It took me a while to find my footing in my new job.', category: '形容詞與動作', mastered: false },
+      { id: 'w83', word: 'remedy a situation', phonetic: '[ˈrɛmədɪ ə ˌsɪtʃʊˈeʃən]', meaning: '補救局面；糾正問題', example: 'The hotel offered us a free upgrade to remedy the situation.', category: '形容詞與動作', mastered: false },
+      { id: 'w84', word: 'refine', phonetic: '[rɪˈfaɪn]', meaning: '精煉；微調改善', example: 'She spent years refining her writing style.', category: '形容詞與動作', mastered: false },
+      { id: 'w85', word: 'relish', phonetic: '[ˈrɛlɪʃ]', meaning: '津津樂道；十分享受；品味', example: 'Bartenders relish the chance to test seasonal infusions.', category: '飲食與品飲', mastered: false }
     ];
 
     let words = [];
@@ -628,8 +632,8 @@
 
             ${item.example ? `
               <div class="mt-3 pt-3 border-t border-[#F2EFE9] flex items-start justify-between gap-2">
-                <p class="text-xs text-[#5C635E] leading-relaxed italic">
-                  "${escapeHtml(item.example)}"
+                <p class="text-xs text-[#5C635E] leading-relaxed italic whitespace-pre-line">
+                  ${escapeHtml(item.example)}
                 </p>
                 <button onclick="speakText('${escapeJs(item.example)}')" title="朗讀例句" class="p-1 rounded hover:bg-[#F2EFE9] text-[#8C857B] shrink-0 cursor-pointer">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
